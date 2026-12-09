@@ -27,7 +27,8 @@
           }
         ]
       },
-      "appStoreUrl": "https://apps.apple.com/app/id6845113402"
+      "appStoreUrl": "https://apps.apple.com/app/id6845113402",
+      "appleTeamId": "7WMQ2ZFT77"
     },
     "android": {
       "adaptiveIcon": {

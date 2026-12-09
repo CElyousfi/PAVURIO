@@ -49,6 +49,8 @@ async function products() {
     await asc('POST', '/v1/inAppPurchaseLocalizations', { data: { type: 'inAppPurchaseLocalizations', attributes: { locale, name: t.lifetime[0], description: t.lifetime[1] }, relationships: { inAppPurchaseV2: { data: { type: 'inAppPurchases', id: iap.id } } } } });
 }
 
+// Morocco's storefront is billed in USD: these mirror the 229 / 39 / 549 MAD charged on the other store.
+const MAR_USD = { pavurio_pro_yearly: '22.99', pavurio_pro_monthly: '3.99', pavurio_pro_lifetime: '54.99' };
 // Owner-approved base prices (docs/store/LISTING.md). Other storefronts use Apple's equalised price from the USD base.
 const PRICES = {
   pavurio_pro_yearly: { USD: '39.99', EUR: '34.99', GBP: '29.99', MAD: '229.00' },
@@ -63,12 +65,12 @@ async function all(url) {
 }
 const same = (a, b) => Number(a) === Number(b);
 
-async function prices() {
+async function prices(only) {
   const territories = await all('/v1/territories?limit=200');
   const cur = Object.fromEntries(territories.map((t) => [t.id, t.attributes.currency]));
   const group = (await asc('GET', `/v1/apps/${APP}/subscriptionGroups?limit=50`)).data.find((g) => g.attributes.referenceName === GROUP);
   const subs = (await asc('GET', `/v1/subscriptionGroups/${group.id}/subscriptions?limit=50`)).data;
-  for (const sub of subs) {
+  for (const sub of only === 'lifetime' ? [] : subs) {
     const want = PRICES[sub.attributes.productId];
     await asc('POST', '/v1/subscriptionAvailabilities', { data: { type: 'subscriptionAvailabilities', attributes: { availableInNewTerritories: true }, relationships: { subscription: { data: { type: 'subscriptions', id: sub.id } }, availableTerritories: { data: territories.map((t) => ({ type: 'territories', id: t.id })) } } } });
     const have = new Set((await all(`/v1/subscriptions/${sub.id}/prices?include=territory&limit=200`)).map((p) => p.relationships.territory.data.id));
@@ -78,8 +80,8 @@ async function prices() {
     const table = [];
     for (const t of territories) {
       let point = eq[t.id];
-      const exact = want[cur[t.id]];
-      if (exact && t.id !== 'USA' && ['EUR', 'GBP', 'MAD'].includes(cur[t.id])) {
+      const exact = t.id === 'MAR' ? MAR_USD[sub.attributes.productId] : want[cur[t.id]];
+      if (exact && t.id !== 'USA' && (t.id === 'MAR' || ['EUR', 'GBP', 'MAD'].includes(cur[t.id]))) {
         const pts = await all(`/v1/subscriptions/${sub.id}/pricePoints?filter[territory]=${t.id}&limit=200`);
         point = pts.find((p) => same(p.attributes.customerPrice, exact)) ?? point;
       }
@@ -101,7 +103,7 @@ async function prices() {
   await asc('POST', '/v1/inAppPurchaseAvailabilities', { data: { type: 'inAppPurchaseAvailabilities', attributes: { availableInNewTerritories: true }, relationships: { inAppPurchase: { data: { type: 'inAppPurchases', id: iap.id } }, availableTerritories: { data: territories.map((t) => ({ type: 'territories', id: t.id })) } } } });
   const manual = [];
   for (const t of territories) {
-    const exact = t.id === 'USA' ? want.USD : ['EUR', 'GBP', 'MAD'].includes(cur[t.id]) ? want[cur[t.id]] : null;
+    const exact = t.id === 'USA' ? want.USD : t.id === 'MAR' ? MAR_USD.pavurio_pro_lifetime : ['EUR', 'GBP', 'MAD'].includes(cur[t.id]) ? want[cur[t.id]] : null;
     if (!exact) continue;
     const pt = (await all(`/v2/inAppPurchases/${iap.id}/pricePoints?filter[territory]=${t.id}&limit=200`)).find((p) => same(p.attributes.customerPrice, exact));
     if (pt) manual.push({ territory: t.id, point: pt.id }); else console.log('  lifetime: no exact point in', t.id);
@@ -118,4 +120,4 @@ async function status() {
   for (const i of (await asc('GET', `/v1/apps/${APP}/inAppPurchasesV2?limit=50`)).data) console.log(i.attributes.productId, i.id, i.attributes.state);
 }
 
-await ({ products, prices, status }[process.argv[2] ?? 'status'])();
+await ({ products, prices, status }[process.argv[2] ?? 'status'])(process.argv[3]);
