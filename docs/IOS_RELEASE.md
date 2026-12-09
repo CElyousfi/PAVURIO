@@ -4,7 +4,7 @@ Read this first when resuming. Branch: `release/ios-1.0.0`.
 
 ## Current phase
 
-Phase 4 (signed archive and upload to App Store Connect), 9 Dec 2026.
+Phase 6 (build uploaded and attached; waiting on the owner before App Review), 9 Dec 2026.
 
 Done so far:
 
@@ -47,6 +47,23 @@ Done so far:
 
 | Build | Commit | Made with | Result |
 |---|---|---|---|
+| 1.0.0 (1) | `89c86b7fe14f06382a821e0727bbe6481aa0ceea` | Xcode 26.5 on this Mac, manual signing (see below) | Uploaded 9 Dec 2026 (delivery `3f987c91-effb-4e22-abd8-b0fea9e90ca3`), processed VALID, attached to version 1.0.0. One warning: from April 2027 Apple requires the iOS 27 SDK. |
+
+### How the build was made
+
+```
+PAVURIO_STORE_BUILD=1 EXPO_PUBLIC_RC_IOS_KEY=<public appl_ key> EXPO_PUBLIC_APP_STORE_ID=6845113402 npx expo prebuild -p ios
+git checkout package.json
+ruby tools/store/ios-manual-signing.rb
+/usr/libexec/PlistBuddy -c "Set :aps-environment production" ios/Pavurio/Pavurio.entitlements
+xcodebuild -workspace ios/Pavurio.xcworkspace -scheme Pavurio -configuration Release -destination generic/platform=iOS -archivePath ios/build/Pavurio.xcarchive archive
+xcodebuild -exportArchive ... (manual, profiles below) ; xcrun altool --upload-app ...
+```
+
+- Xcode's automatic signing with the API key failed ("Authentication failed"), so signing is manual: profiles **Pavurio App Store v2** and **Pavurio Widgets App Store v2** (App Store, certificate `JS7623SLZ2`).
+- In the developer portal: App Group `group.com.pavurio.app` registered and assigned to both identifiers, App Attest enabled on `com.pavurio.app`.
+- The old keychain `~/.appstoreconnect/signing/syndicup-signing.keychain-db` would not unlock with its stored passphrase. A new one, `pavurio-signing.keychain-db` (same folder, passphrase in `pavurio-kc.pass`), holds the same distribution key and certificate. The old keychain was taken out of the keychain search list, not deleted; the other app's builds must add it back or use the new one.
+- Signed entitlements checked: push production, App Attest production, Sign in with Apple, App Group. No `NSLocalNetworkUsageDescription` / `NSBonjourServices` in the store build.
 
 ## Submissions and review messages
 
