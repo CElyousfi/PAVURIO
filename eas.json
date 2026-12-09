@@ -30,11 +30,17 @@
       "autoIncrement": true,
       "env": {
         "EXPO_PUBLIC_RC_IOS_KEY": "appl_hbmEhkhdQoaTCATGJKHmetdsYrn",
-        "EXPO_PUBLIC_RC_ANDROID_KEY": "goog_MIYoimNkykZbPLeBDRTqMMTFexp"
+        "EXPO_PUBLIC_RC_ANDROID_KEY": "goog_MIYoimNkykZbPLeBDRTqMMTFexp",
+        "EXPO_PUBLIC_APP_STORE_ID": "6845113402"
       }
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "ios": {
+        "ascAppId": "6845113402",
+        "appleTeamId": "7WMQ2ZFT77"
+      }
+    }
   }
 }

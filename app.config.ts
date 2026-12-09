@@ -41,6 +41,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ['expo-build-properties', { ios: { useFrameworks: 'dynamic' }, android: { kotlinVersion: '2.3.21' } }],
     );
   }
+  // store binaries (EAS production profile, or a local archive with PAVURIO_STORE_BUILD=1): iOS only
+  if (process.env.EAS_BUILD_PROFILE === 'production' || process.env.PAVURIO_STORE_BUILD === '1') {
+    plugins.push('./plugins/withStoreInfoPlist.js');
+  }
   return {
     ...(config as ExpoConfig),
     plugins,
