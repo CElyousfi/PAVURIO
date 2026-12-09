@@ -4,7 +4,16 @@ Read this first when resuming. Branch: `release/ios-1.0.0`.
 
 ## Current phase
 
-Phase 1 (local iOS build on the simulator), started 9 Dec 2026.
+Phase 4 (signed archive and upload to App Store Connect), 9 Dec 2026.
+
+Done so far:
+
+- App Store Connect: app record **Pavurio: Pet Care Tracker**, Apple ID `6845113402`, SKU `pavurio-ios`, version 1.0.0. Identifiers `com.pavurio.app` and `com.pavurio.app.ExpoWidgetsTarget`.
+- Listing text in en-US, fr-FR, es-ES, pt-BR, pt-PT (`tools/store/app-store.mjs push`), categories Lifestyle / Productivity, copyright, review contact and notes, age rating 4+ (all answers None; "health or wellness topics" answered No: the owner should confirm), free app, 175 territories, release after approval.
+- Screenshots: the seven store panels the owner supplied on 5 Nov 2026 (the same ones as the Play listing, same order, English for every language), resized to 1290x2796, in `docs/store/screenshots/app-store/iphone-6.9/`, uploaded with `tools/store/app-store-screenshots.mjs`. The eighth panel (walk with km, kcal and a route map) is left out, as on Play, because the app has no such screen. The panels were captured from the owner's chat attachments at 852x1846 and scaled up 1.5x.
+- Purchases: group "Pavurio Pro", `pavurio_pro_yearly` (7-day free trial), `pavurio_pro_monthly`, `pavurio_pro_lifetime`, prices and 5 languages (`tools/store/app-store-iap.mjs`), paywall capture attached as the review screenshot (`tools/store/app-store-iap-review.mjs`).
+- App Privacy: 8 data types filled in, **not published** (the owner must press "Publier").
+- Simulator: Release build compiles with no code change, launches, onboarding and paywall render (iPhone 17 Pro, iOS 26.5). No purchase was tested.
 
 ## Waiting on the owner (nothing else can unblock these)
 
